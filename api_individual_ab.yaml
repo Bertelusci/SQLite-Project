@@ -1,0 +1,65 @@
+openapi: 3.0.3
+
+info:
+  title: API da Escola
+  description: API para consultar e gerir os dados dos alunos da escola.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+    description: Servidor local de desenvolvimento
+
+paths:
+  /alunos:
+    get:
+      summary: Consultar todos os alunos
+      description: Devolve a lista de alunos registados na escola.
+      responses:
+        "200":
+          description: Lista de alunos devolvida com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Aluno"
+
+  /alunos/{id}:
+    get:
+      summary: Consultar um aluno pelo identificador.
+      description: Devolve os dados de um aluno específico.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador do aluno.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Aluno encontrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "404":
+          description: Aluno não encontrado.
+
+components:
+  schemas:
+    Aluno:
+      type: object
+      properties:
+        id_aluno:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: Ana Silva
+        data_nascimento:
+          type: string
+          format: date
+          example: "1995-03-12"
+        id_turma:
+          type: integer
+          example: 101
