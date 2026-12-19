@@ -1,0 +1,45 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: TAP API #qual o nome da minha api
+  description: API de consulta de voos
+  servers:
+    - url: https://api.tap.example/
+paths: 
+  /voos:
+    get
+      description: Devolve uma lista de voos
+      parameters: 
+        - name: limit
+        in: query 
+        description: Limita o número de voos devolvidos
+        schema:
+          type:
+
+      responses:
+        '200':
+          description: Pedido bem sucedido
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - origem
+                    - destino
+                    - lugares_disponiveis
+                  properties:
+                    origem:
+                      type: string
+                    destino:
+                      type: string
+                    lugagres_disponiveis:
+                      type: integer
+
+        '400':
+          description: Pedido inválido
+         '500':
+          description: Erro interno no servidor
+
+
