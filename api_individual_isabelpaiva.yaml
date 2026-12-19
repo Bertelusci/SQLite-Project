@@ -1,0 +1,147 @@
+openapi: 3.0.3
+info: 
+    title: API Escola 
+    version: 1.0.0
+    description: API de Gestão Escolar
+
+servers: 
+  - url: http://127.0.0.1:5000
+
+paths:
+    /funcionarios:
+        get:
+            description: Consultar todos os dados dos funcionarios
+            responses:
+                '200':
+                    description: Lista dos dados dos funcionarios devolvida com sucesso
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items: 
+                                    type: object
+                                    properties:
+                                        Id_Funcionario:
+                                            type: integer
+                                        Nome:
+                                            type: string
+                                        Id_Tiposubcontratado:
+                                            type: integer
+                                            nullable: true
+                                        Id_Tipofuncionario:
+                                            type: integer
+                                            nullable: true
+        post:
+            description: Criar um novo funcionario
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: 
+                            - Nome
+                            properties:
+                                Nome:
+                                    type: string
+                                Id_Tiposubcontratado:
+                                    type: integer
+                                    nullable: true
+                                Id_Tipofuncionario:
+                                    type: integer
+                                    nullable: true
+            responses:
+                '201':
+                    description: Funcionario criado com sucesso
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    Id_Funcionario:
+                                        type: integer
+                                    Nome:
+                                        type: string
+                                    Id_Tiposubcontratado:
+                                        type: integer
+                                        nullable: true
+                                    Id_Tipofuncionario:
+                                        type: integer
+                                        nullable: true
+                '400':
+                    description: Não foi possível registar um novo funcionário. Verifique os dados introduzidos
+                '500':
+                    description: Erro interno do servidor. Tente mais tarde novamente.
+    /funcionarios/{Id_Funcionario}:
+      put:
+        description: Atualizar os dados de um funcionario
+        parameters:
+          - name: Id_Funcionario
+            in: path
+            required: true
+            schema:
+            type: integer
+    requestBody:
+      required: true
+      content: 
+        application/json:
+          schema:
+            type: object
+            required:
+              - Nome
+              - Id_Tiposubcontratado
+              - Id_Tipofuncionario
+            properties: 
+              Nome: 
+                type: string
+              Id_Tiposubcontratado:
+                type: integer
+                nullable: true
+              Id_Tipofuncionario:
+                type: integer
+                nullable: true
+    responses:
+      '200':
+        description: Funcionario atualizado com sucesso
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: 
+                Id_Funcionaio:
+                  type: integer
+                Nome:
+                  type: string
+                Id_Tiposucontratado:
+                  type: integer
+                  nullable: true
+                Id_Tipofuncionario:
+                  type: integer
+                  nullable: true
+      '400':
+        description: Não foi possível atualizar o funcionário. Verifique os dados
+      '404':
+        description: Funcionário não encontrado
+      '500':
+        description: Erro interno do servidor. Tente novamente mais tarde.
+      delete:
+        description: Eliminar um funcionário
+        parameters:
+          - name: Id_Funcionario
+            in: path
+            required: true
+            schema:
+              type: integer
+        responses:
+          '204':
+            description: Funcionário eliminado com sucesso
+          '404':
+            description: Funcionário não encontrado
+          '409':
+            description: Não é possível eliminar o funcionário porque está associado a um ou mais cursos ou turmas.
+          '500':
+            description: Erro interno do servidor. Tente novamente mais tarde.
+              
+
+
+                
