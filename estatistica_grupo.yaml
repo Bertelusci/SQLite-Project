@@ -1,0 +1,64 @@
+
+openapi: 3.0.3
+
+info:
+  title: API de Estatísticas dos Cursos
+  description: |
+    API para consultar estatísticas dos cursos da escola.
+    Apresenta o número de alunos, funcionários e a
+    relação entre alunos e funcionários por curso.
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Servidor Flask local
+
+tags:
+  - name: Estatísticas
+    description: Consultas estatísticas dos cursos
+
+paths:
+  /estatisticas/cursos:
+    get:
+      tags:
+        - Estatísticas
+      summary: Consultar estatísticas de alunos e funcionários por curso
+      description: |
+        Devolve o número total de alunos e funcionários
+        associados a cada curso, bem como o número
+        de alunos por funcionário.
+
+      responses:
+        '200':
+          description: Estatísticas dos cursos obtidas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    Curso:
+                      type: string
+                      example: Marketing Digital
+                    Total_Alunos:
+                      type: integer
+                      example: 25
+                    Total_Funcionarios:
+                      type: integer
+                      example: 5
+                    Alunos_por_Funcionario:
+                      type: number
+                      format: float
+                      example: 5.0
+
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: Erro ao consultar a base de dados
