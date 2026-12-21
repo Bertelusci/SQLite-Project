@@ -1,0 +1,237 @@
+openapi: 3.0.0
+
+info:
+  version: 1.0.0
+  title: API Gestao Escolar - Cursos
+  description: API basica para consultar, criar, atualizar e apagar cursos, e ver estatisticas por modalidade
+
+servers:
+  - url: http://localhost:5000
+
+tags:
+  - name: Cursos
+    description: Operacoes sobre a tabela Curso
+
+paths:
+
+  /cursos:
+    # POST /cursos = Querie2.sql (INSERT)
+    post:
+      tags: [Cursos]
+      operationId: criarCurso
+      summary: Criar curso
+      description: Cria um novo curso. O Id_Curso e gerado automaticamente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CursoEntrada'
+            example:
+              nome: Python
+              tipo: Intensivo
+              duracao: 100
+              modalidade: Remoto
+      responses:
+        '201':
+          description: Curso criado com sucesso
+          headers:
+            Location:
+              description: URL do curso criado
+              schema:
+                type: string
+                example: /cursos/7
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Curso'
+        '400':
+          description: Dados invalidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+  /cursos/{id}:
+    # GET /cursos/{id} = Querie1.sql (SELECT)
+    get:
+      tags: [Cursos]
+      operationId: obterCurso
+      summary: Obter um curso por id
+      description: Devolve um unico curso pelo seu Id_Curso.
+      parameters:
+        - $ref: '#/components/parameters/IdCurso'
+      responses:
+        '200':
+          description: Curso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Curso'
+        '404':
+          description: Curso nao encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+    # PUT /cursos/{id} = Querie3.sql (UPDATE)
+    put:
+      tags: [Cursos]
+      operationId: atualizarCurso
+      summary: Atualizar curso
+      description: Substitui os dados de um curso existente.
+      parameters:
+        - $ref: '#/components/parameters/IdCurso'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CursoEntrada'
+            example:
+              nome: Marketing Digital
+              tipo: Intensivo
+              duracao: 250
+              modalidade: Presencial
+      responses:
+        '200':
+          description: Curso atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Curso'
+        '400':
+          description: Dados invalidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '404':
+          description: Curso nao encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+    # DELETE /cursos/{id} = Querie4.sql (DELETE)
+    delete:
+      tags: [Cursos]
+      operationId: apagarCurso
+      summary: Apagar curso
+      description: Remove um curso. Se tiver turmas associadas, devolve conflito.
+      parameters:
+        - $ref: '#/components/parameters/IdCurso'
+      responses:
+        '204':
+          description: Curso apagado com sucesso
+        '404':
+          description: Curso nao encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: Nao e possivel apagar - o curso tem turmas associadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+  # GET /cursos/estatisticas/modalidade = Querie5.sql (COUNT/SUM/AVG + GROUP BY)
+  /cursos/estatisticas/modalidade:
+    get:
+      tags: [Cursos]
+      operationId: estatisticasPorModalidade
+      summary: Estatisticas por modalidade
+      description: Agrupa os cursos por modalidade e devolve o total de cursos, o total de horas e a duracao media.
+      responses:
+        '200':
+          description: Estatisticas devolvidas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CursoEstatistica'
+
+components:
+
+  parameters:
+    IdCurso:
+      name: id
+      in: path
+      required: true
+      description: Id do curso (Id_Curso)
+      schema:
+        type: integer
+        minimum: 1
+        example: 4
+
+  schemas:
+
+    CursoEntrada:
+      type: object
+      required:
+        - nome
+        - duracao
+        - modalidade
+      properties:
+        nome:
+          type: string
+          example: Python
+        tipo:
+          type: string
+          example: Intensivo
+        duracao:
+          type: integer
+          minimum: 1
+          example: 100
+        modalidade:
+          type: string
+          enum: [Presencial, Remoto]
+          example: Remoto
+
+    Curso:
+      type: object
+      properties:
+        id_curso:
+          type: integer
+          example: 4
+        nome:
+          type: string
+          example: Marketing Digital
+        tipo:
+          type: string
+          example: Intensivo
+        duracao:
+          type: integer
+          example: 250
+        modalidade:
+          type: string
+          enum: [Presencial, Remoto]
+          example: Remoto
+
+    CursoEstatistica:
+      type: object
+      properties:
+        modalidade:
+          type: string
+          example: Remoto
+        total_cursos:
+          type: integer
+          example: 3
+        total_horas:
+          type: integer
+          example: 2275
+        media_horas:
+          type: number
+          format: float
+          example: 758.3
+
+    Erro:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Not Found
