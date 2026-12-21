@@ -1,0 +1,136 @@
+openapi: 3.0.3
+
+info:
+  title: API da Escola
+  description: API para consultar e gerir os dados dos alunos da escola.
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5001
+    description: Servidor local de desenvolvimento
+
+paths:
+  /alunos:
+    get:
+      summary: Consultar todos os alunos
+      description: Devolve a lista de alunos registados na escola.
+      responses:
+        "200":
+          description: Lista de alunos devolvida com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Aluno"
+
+    post:
+      summary: Criar um novo aluno
+      description: Regista um novo aluno na escola.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoAluno"
+      responses:
+        "201":
+          description: Aluno criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "400":
+          description: Dados do aluno inválidos.
+
+  /alunos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador do aluno.
+        schema:
+          type: integer
+          example: 1
+
+    get:
+      summary: Consultar um aluno pelo identificador
+      description: Devolve os dados de um aluno específico.
+      responses:
+        "200":
+          description: Aluno encontrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "404":
+          description: Aluno não encontrado.
+
+    put:
+      summary: Atualizar um aluno
+      description: Atualiza os dados de um aluno existente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoAluno"
+      responses:
+        "200":
+          description: Aluno atualizado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "400":
+          description: Dados do aluno inválidos.
+        "404":
+          description: Aluno não encontrado.
+
+    delete:
+      summary: Eliminar um aluno
+      description: Elimina um aluno existente.
+      responses:
+        "204":
+          description: Aluno eliminado com sucesso.
+        "404":
+          description: Aluno não encontrado.
+        "409":
+          description: Não foi possível eliminar o aluno devido a dados relacionados.
+
+components:
+  schemas:
+    Aluno:
+      type: object
+      properties:
+        id_aluno:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: Ana Silva
+        data_nascimento:
+          type: string
+          format: date
+          example: "1995-03-12"
+        id_turma:
+          type: integer
+          example: 101
+
+    NovoAluno:
+      type: object
+      required:
+        - nome
+        - data_nascimento
+        - id_turma
+      properties:
+        nome:
+          type: string
+          example: Beatriz Costa
+        data_nascimento:
+          type: string
+          format: date
+          example: "2001-05-14"
+        id_turma:
+          type: integer
+          example: 101
