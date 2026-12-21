@@ -1,0 +1,535 @@
+openapi: 3.0.3
+
+info:
+  title: API Escola
+  description: |
+    API para gestão de alunos, funcionários e cursos
+    e consulta de estatísticas da escola.
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Servidor Flask local
+
+tags:
+  - name: Alunos
+  - name: Funcionários
+  - name: Cursos
+  - name: Estatísticas
+
+paths:
+  # ANA - ALUNOS
+
+  /alunos:
+    get:
+      tags: [Alunos]
+      summary: Consultar todos os alunos
+      description: Devolve a lista de alunos registados na escola.
+      responses:
+        "200":
+          description: Lista de alunos devolvida com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Aluno"
+
+    post:
+      tags: [Alunos]
+      summary: Criar um novo aluno
+      description: Regista um novo aluno na escola.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoAluno"
+      responses:
+        "201":
+          description: Aluno criado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "400":
+          description: Dados do aluno inválidos.
+
+  /alunos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador do aluno.
+        schema:
+          type: integer
+          example: 1
+
+    get:
+      tags: [Alunos]
+      summary: Consultar um aluno pelo identificador
+      description: Devolve os dados de um aluno específico.
+      responses:
+        "200":
+          description: Aluno encontrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "404":
+          description: Aluno não encontrado.
+
+    put:
+      tags: [Alunos]
+      summary: Atualizar um aluno
+      description: Atualiza os dados de um aluno existente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovoAluno"
+      responses:
+        "200":
+          description: Aluno atualizado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+        "400":
+          description: Dados do aluno inválidos.
+        "404":
+          description: Aluno não encontrado.
+
+    delete:
+      tags: [Alunos]
+      summary: Eliminar um aluno
+      description: Elimina um aluno existente.
+      responses:
+        "204":
+          description: Aluno eliminado com sucesso.
+        "404":
+          description: Aluno não encontrado.
+        "409":
+          description: Não foi possível eliminar o aluno devido a dados relacionados.
+
+  # ISABEL - FUNCIONÁRIOS
+
+  /funcionarios:
+    get:
+      tags: [Funcionários]
+      summary: Consultar todos os funcionários
+      description: Consultar todos os dados dos funcionários.
+      responses:
+        "200":
+          description: Lista dos dados dos funcionários devolvida com sucesso.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    Id_Funcionario:
+                      type: integer
+                    Nome:
+                      type: string
+                    Id_Tiposubcontratado:
+                      type: integer
+                      nullable: true
+                    Id_Tipofuncionario:
+                      type: integer
+                      nullable: true
+
+    post:
+      tags: [Funcionários]
+      summary: Criar um novo funcionário
+      description: Criar um novo funcionário.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - Nome
+              properties:
+                Nome:
+                  type: string
+                Id_Tiposubcontratado:
+                  type: integer
+                  nullable: true
+                Id_Tipofuncionario:
+                  type: integer
+                  nullable: true
+      responses:
+        "201":
+          description: Funcionário criado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Id_Funcionario:
+                    type: integer
+                  Nome:
+                    type: string
+                  Id_Tiposubcontratado:
+                    type: integer
+                    nullable: true
+                  Id_Tipofuncionario:
+                    type: integer
+                    nullable: true
+        "400":
+          description: Não foi possível registar um novo funcionário. Verifique os dados introduzidos.
+        "500":
+          description: Erro interno do servidor. Tente mais tarde novamente.
+
+  /funcionarios/{Id_Funcionario}:
+    put:
+      tags: [Funcionários]
+      summary: Atualizar um funcionário
+      description: Atualizar os dados de um funcionário.
+      parameters:
+        - name: Id_Funcionario
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - Nome
+                - Id_Tiposubcontratado
+                - Id_Tipofuncionario
+              properties:
+                Nome:
+                  type: string
+                Id_Tiposubcontratado:
+                  type: integer
+                  nullable: true
+                Id_Tipofuncionario:
+                  type: integer
+                  nullable: true
+      responses:
+        "200":
+          description: Funcionário atualizado com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Id_Funcionario:
+                    type: integer
+                  Nome:
+                    type: string
+                  Id_Tiposubcontratado:
+                    type: integer
+                    nullable: true
+                  Id_Tipofuncionario:
+                    type: integer
+                    nullable: true
+        "400":
+          description: Não foi possível atualizar o funcionário. Verifique os dados.
+        "404":
+          description: Funcionário não encontrado.
+        "500":
+          description: Erro interno do servidor. Tente novamente mais tarde.
+
+    delete:
+      tags: [Funcionários]
+      summary: Eliminar um funcionário
+      description: Eliminar um funcionário.
+      parameters:
+        - name: Id_Funcionario
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Funcionário eliminado com sucesso.
+        "404":
+          description: Funcionário não encontrado.
+        "409":
+          description: Não é possível eliminar o funcionário porque está associado a um ou mais cursos ou turmas.
+        "500":
+          description: Erro interno do servidor. Tente novamente mais tarde.
+
+  # MARTA - CURSOS
+
+  /cursos:
+    # POST /cursos = Querie2.sql (INSERT)
+    post:
+      tags: [Cursos]
+      operationId: criarCurso
+      summary: Criar curso
+      description: Cria um novo curso. O Id_Curso e gerado automaticamente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CursoEntrada"
+            example:
+              nome: Python
+              tipo: Intensivo
+              duracao: 100
+              modalidade: Remoto
+      responses:
+        "201":
+          description: Curso criado com sucesso
+          headers:
+            Location:
+              description: URL do curso criado
+              schema:
+                type: string
+                example: /cursos/7
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Curso"
+        "400":
+          description: Dados invalidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+  /cursos/{id}:
+    # GET /cursos/{id} = Querie1.sql (SELECT)
+    get:
+      tags: [Cursos]
+      operationId: obterCurso
+      summary: Obter um curso por id
+      description: Devolve um unico curso pelo seu Id_Curso.
+      parameters:
+        - $ref: "#/components/parameters/IdCurso"
+      responses:
+        "200":
+          description: Curso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Curso"
+        "404":
+          description: Curso nao encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+    # PUT /cursos/{id} = Querie3.sql (UPDATE)
+    put:
+      tags: [Cursos]
+      operationId: atualizarCurso
+      summary: Atualizar curso
+      description: Substitui os dados de um curso existente.
+      parameters:
+        - $ref: "#/components/parameters/IdCurso"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CursoEntrada"
+            example:
+              nome: Marketing Digital
+              tipo: Intensivo
+              duracao: 250
+              modalidade: Presencial
+      responses:
+        "200":
+          description: Curso atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Curso"
+        "400":
+          description: Dados invalidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "404":
+          description: Curso nao encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+    # DELETE /cursos/{id} = Querie4.sql (DELETE)
+    delete:
+      tags: [Cursos]
+      operationId: apagarCurso
+      summary: Apagar curso
+      description: Remove um curso. Se tiver turmas associadas, devolve conflito.
+      parameters:
+        - $ref: "#/components/parameters/IdCurso"
+      responses:
+        "204":
+          description: Curso apagado com sucesso
+        "404":
+          description: Curso nao encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "409":
+          description: Nao e possivel apagar - o curso tem turmas associadas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+  # GRUPO - ESTATÍSTICAS
+
+  /estatisticas/cursos:
+    get:
+      tags: [Estatísticas]
+      summary: Consultar estatísticas de alunos e funcionários por curso
+      description: |
+        Devolve o número total de alunos e funcionários
+        associados a cada curso, bem como o número
+        de alunos por funcionário.
+      responses:
+        "200":
+          description: Estatísticas dos cursos obtidas com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    Curso:
+                      type: string
+                      example: Marketing Digital
+                    Total_Alunos:
+                      type: integer
+                      example: 25
+                    Total_Funcionarios:
+                      type: integer
+                      example: 5
+                    Alunos_por_Funcionario:
+                      type: number
+                      format: float
+                      nullable: true
+                      example: 5.0
+        "500":
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  erro:
+                    type: string
+                    example: Erro ao consultar a base de dados
+
+# COMPONENTS
+
+components:
+  parameters:
+    IdCurso:
+      name: id
+      in: path
+      required: true
+      description: Id do curso (Id_Curso)
+      schema:
+        type: integer
+        minimum: 1
+        example: 4
+
+  schemas:
+    # ANA - ALUNOS
+
+    Aluno:
+      type: object
+      properties:
+        id_aluno:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: Ana Silva
+        data_nascimento:
+          type: string
+          format: date
+          example: "1995-03-12"
+        id_turma:
+          type: integer
+          example: 101
+
+    NovoAluno:
+      type: object
+      required:
+        - nome
+        - data_nascimento
+        - id_turma
+      properties:
+        nome:
+          type: string
+          example: Beatriz Costa
+        data_nascimento:
+          type: string
+          format: date
+          example: "2001-05-14"
+        id_turma:
+          type: integer
+          example: 101
+
+    # MARTA - CURSOS
+
+    CursoEntrada:
+      type: object
+      required:
+        - nome
+        - duracao
+        - modalidade
+      properties:
+        nome:
+          type: string
+          example: Python
+        tipo:
+          type: string
+          example: Intensivo
+        duracao:
+          type: integer
+          minimum: 1
+          example: 100
+        modalidade:
+          type: string
+          enum: [Presencial, Remoto]
+          example: Remoto
+
+    Curso:
+      type: object
+      properties:
+        id_curso:
+          type: integer
+          example: 4
+        nome:
+          type: string
+          example: Marketing Digital
+        tipo:
+          type: string
+          example: Intensivo
+        duracao:
+          type: integer
+          example: 250
+        modalidade:
+          type: string
+          enum: [Presencial, Remoto]
+          example: Remoto
+
+    Erro:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Not Found
